@@ -1,0 +1,41 @@
+name: Build & Test (Web + Android APK)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Run Unit Tests
+        run: npm test
+
+      - name: Build Signed Android APK & Standalone HTML
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+        run: npm run build:apk
+
+      - name: Upload APK & Standalone HTML Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: quad-tap-release
+          path: |
+            dist/quad-tap.apk
+            dist/quad-tap.html

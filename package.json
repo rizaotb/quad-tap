@@ -1,0 +1,11 @@
+{
+  "name": "quad-tap",
+  "version": "1.0.0",
+  "description": "QuadTap — Tek ekranda 2-4 oyunculu tek dokunuşlu HTML5 Canvas & Android mini oyun koleksiyonu",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:html": "node scripts/build-html.mjs",
+    "build:apk": "bash scripts/build-apk.sh"
+  }
+}

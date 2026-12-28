@@ -1,0 +1,19 @@
+{
+  "name": "QuadTap",
+  "short_name": "QuadTap",
+  "description": "Tek ekranda 2-4 oyunculu, tek dokunuşlu çevrimdışı mini oyun koleksiyonu.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7B7A3",
+  "theme_color": "#F7B7A3",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

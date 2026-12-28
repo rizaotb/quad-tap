@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="peach">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7B7A3" />
+  <meta name="description" content="Tek ekranda 2-4 kişinin aynı anda oynadığı, tek dokunuşlu çevrimdışı HTML5 Canvas mini oyun koleksiyonu." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>QuadTap — Tek Ekran Parti Oyunları</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- PAYLAŞILAN MENÜ ANİMASYON ARKA PLANI -->
+    <canvas id="menu-bg-canvas" class="menu-bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- 1. ANA GİRİŞ MENÜSÜ (BAŞLA / REKORLAR / AYARLAR) -->
+    <main id="screen-home" class="screen screen-menu screen-home is-active" aria-hidden="false">
+      <div class="home-shell">
+        <div class="home-top-bar">
+          <span class="home-pill">2–4 OYUNCU • ÇEVRİMDIŞI</span>
+          <div class="utility-actions">
+            <button type="button" id="btn-fullscreen-home" class="btn-utility" aria-label="Tam Ekran" title="Tam Ekran">⛶</button>
+            <button type="button" id="btn-mute-home" class="btn-utility" aria-label="Sesi Aç/Kapat">🔊</button>
+          </div>
+        </div>
+
+        <div class="home-hero">
+          <div id="home-avatar-row" class="home-avatar-row" aria-hidden="true"></div>
+          <h1>QuadTap</h1>
+          <p class="subtitle">Tek ekranda, tek dokunuşla 8 heyecanlı parti oyunu</p>
+        </div>
+
+        <nav class="home-nav" aria-label="Ana Menü">
+          <button type="button" id="btn-home-start" class="btn-home-primary">
+            <span class="home-btn-icon">▶</span>
+            <span class="home-btn-text">
+              <strong>Başla</strong>
+              <small>Oyuncuları, avatarları ve oyunları seç</small>
+            </span>
+          </button>
+
+          <div class="home-secondary-row">
+            <button type="button" id="btn-home-records" class="btn-home-secondary">
+              <span class="home-sec-icon">🏆</span>
+              <span>Rekorlar</span>
+            </button>
+            <button type="button" id="btn-home-settings" class="btn-home-secondary">
+              <span class="home-sec-icon">⚙️</span>
+              <span>Ayarlar</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </main>
+
+    <!-- 2. ADIM 1: KİŞİ SAYISI & AVATAR SEÇİMİ -->
+    <section id="screen-setup-players" class="screen screen-menu" aria-hidden="true">
+      <div class="menu-shell">
+        <header class="wizard-header">
+          <button type="button" id="btn-players-back" class="btn-utility">← Ana Menü</button>
+          <div class="wizard-steps" aria-label="Kurulum Adımları">
+            <span class="step-pill is-current">1. Oyuncular & Avatar</span>
+            <span class="step-arrow">→</span>
+            <span class="step-pill">2. Turlar & Oyunlar</span>
+          </div>
+        </header>
+
+        <section class="setup-panel" aria-label="Kişi Sayısı ve Avatarlar">
+          <div class="setup-top-row">
+            <div class="control-group">
+              <span class="group-label">Oyuncu Sayısı</span>
+              <div class="segmented-group" role="group" aria-label="Oyuncu Sayısı">
+                <button type="button" id="btn-count-2" class="seg-btn">2 Oyuncu</button>
+                <button type="button" id="btn-count-3" class="seg-btn">3 Oyuncu</button>
+                <button type="button" id="btn-count-4" class="seg-btn is-selected">4 Oyuncu</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="group-label">Bot Zorluğu</span>
+              <div class="segmented-group" role="group" aria-label="Bot Zorluğu">
+                <button type="button" id="btn-diff-easy" class="seg-btn">Kolay</button>
+                <button type="button" id="btn-diff-medium" class="seg-btn is-selected">Orta</button>
+                <button type="button" id="btn-diff-hard" class="seg-btn">Zor</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="slot-hint">Her köşe için sevimli <strong>avatarını</strong> seç ve <strong>İnsan / Bot / Kapalı</strong> durumunu ayarla.</p>
+
+          <div class="slot-grid" role="group" aria-label="Köşe Oyuncu ve Avatar Yuvaları">
+            <div id="slot-card-0" class="slot-card" data-player="0"></div>
+            <div id="slot-card-1" class="slot-card" data-player="1"></div>
+            <div id="slot-card-2" class="slot-card" data-player="2"></div>
+            <div id="slot-card-3" class="slot-card" data-player="3"></div>
+          </div>
+
+          <p id="menu-slot-warning" class="slot-warning" role="alert" hidden>
+            Devam etmek için en az 2 aktif oyuncu (İnsan veya Bot) seçmelisiniz.
+          </p>
+        </section>
+
+        <div class="wizard-footer">
+          <button type="button" id="btn-to-games" class="btn-primary-cup">
+            <span class="cup-cta-title">İleri: Tur ve Oyun Seçimi →</span>
+            <span class="cup-cta-sub">3, 5, 7 veya 9 tur seç ve simgelerle oyunlarını belirle</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ADIM 2: TUR SAYISI (3/5/7/9) & SİMGE TABANLI MİNİ OYUN SEÇİMİ -->
+    <section id="screen-setup-games" class="screen screen-menu" aria-hidden="true">
+      <div class="menu-shell">
+        <header class="wizard-header">
+          <button type="button" id="btn-games-back" class="btn-utility">← Oyuncular</button>
+          <div class="wizard-steps" aria-label="Kurulum Adımları">
+            <span class="step-pill is-done">✓ Oyuncular</span>
+            <span class="step-arrow">→</span>
+            <span class="step-pill is-current">2. Turlar & Oyunlar</span>
+          </div>
+        </header>
+
+        <section class="setup-panel" aria-label="Tur Sayısı ve Oyun Seçimi">
+          <div class="setup-top-row">
+            <div class="control-group">
+              <span class="group-label">Tur Sayısı (Son Tur 2× Puan!)</span>
+              <div class="segmented-group" role="group" aria-label="Tur Sayısı">
+                <button type="button" id="btn-rounds-3" class="seg-btn">3 Tur</button>
+                <button type="button" id="btn-rounds-5" class="seg-btn is-selected">5 Tur</button>
+                <button type="button" id="btn-rounds-7" class="seg-btn">7 Tur</button>
+                <button type="button" id="btn-rounds-9" class="seg-btn">9 Tur</button>
+              </div>
+            </div>
+
+            <div class="picks-tools">
+              <button type="button" id="btn-fill-random" class="btn-utility">🎲 Rastgele Doldur</button>
+              <button type="button" id="btn-clear-picks" class="btn-utility">↺ Temizle</button>
+            </div>
+          </div>
+
+          <div class="selected-rounds-wrap">
+            <div class="selected-rounds-head">
+              <span id="picks-status" class="group-label">Seçilen Turlar: 0 / 5</span>
+              <span class="picks-tip">Çıkarmak için tur slotuna tıkla</span>
+            </div>
+            <div id="selected-rounds-bar" class="selected-rounds-bar"></div>
+          </div>
+
+          <div id="game-icon-grid" class="game-icon-grid" role="group" aria-label="Mini Oyun Simgeleri"></div>
+        </section>
+
+        <div class="wizard-footer">
+          <button type="button" id="btn-launch-cup" class="btn-primary-cup">
+            <span id="cup-cta-title" class="cup-cta-title">🏆 5 Turluk Cup Başlat</span>
+            <span id="cup-cta-sub" class="cup-cta-sub">Seçilen oyunlarla hemen başla • Son tur 2× puan!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TAM EKRAN OYUN ARENASI + 4 YUVARLAK KÖŞE BUTONU -->
+    <section id="screen-play" class="screen screen-play" aria-hidden="true">
+      <div class="play-stage">
+        <div class="arena-wrap">
+          <canvas id="game-canvas" class="game-canvas"></canvas>
+        </div>
+
+        <div class="arena-hud">
+          <span id="hud-round-label" class="hud-round-label">Cup Tur 1/5</span>
+          <div class="hud-actions">
+            <button type="button" id="btn-pause-game" class="hud-icon-btn" aria-label="Duraklat" title="Duraklat (ESC)">⏸</button>
+            <button type="button" id="btn-fullscreen" class="hud-icon-btn" aria-label="Tam Ekran" title="Tam Ekran">⛶</button>
+            <button type="button" id="btn-mute-game" class="hud-icon-btn" aria-label="Sesi Aç/Kapat">🔊</button>
+            <button type="button" id="btn-exit-menu" class="hud-icon-btn" aria-label="Ana Menüye Dön">✕</button>
+          </div>
+        </div>
+
+        <button type="button" id="pad-0" class="corner-pad pad-tl" data-player="0" aria-label="Kırmızı Oyuncu Dokunma Alanı"></button>
+        <button type="button" id="pad-1" class="corner-pad pad-tr" data-player="1" aria-label="Mavi Oyuncu Dokunma Alanı"></button>
+        <button type="button" id="pad-2" class="corner-pad pad-bl" data-player="2" aria-label="Yeşil Oyuncu Dokunma Alanı"></button>
+        <button type="button" id="pad-3" class="corner-pad pad-br" data-player="3" aria-label="Sarı Oyuncu Dokunma Alanı"></button>
+      </div>
+    </section>
+
+    <!-- 5. ANİMASYONLU PUAN TABLOSU -->
+    <section id="screen-scoreboard" class="screen screen-overlay" aria-hidden="true">
+      <div class="overlay-card">
+        <div class="sb-top-badges">
+          <span id="scoreboard-subtitle" class="overlay-kicker">CUP • TUR 1 / 5</span>
+          <span id="scoreboard-record-pill" class="record-pill" hidden>🌟 YENİ REKOR!</span>
+        </div>
+        <h2 id="scoreboard-title" class="overlay-title">Puan Tablosu</h2>
+        <div id="scoreboard-rows" class="sb-list"></div>
+        <div class="overlay-actions">
+          <button type="button" id="btn-next-round" class="btn-primary">Sonraki Tur →</button>
+          <button type="button" id="btn-scoreboard-menu" class="btn-secondary">Ana Menü</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ŞAMPİYON KUTLAMA EKRANI (ORTAYA KAYIP BÜYÜYEN ŞAMPİYON BUTONU + KUTLAMA EFEKTİ) -->
+    <section id="screen-champion" class="screen screen-overlay screen-champion" aria-hidden="true">
+      <canvas id="champion-confetti-canvas" class="confetti-bg-canvas" aria-hidden="true"></canvas>
+      <div class="champion-layout">
+        <div id="champion-hero-stage" class="champion-hero-stage">
+          <div id="champion-burst-bg" class="champion-burst-bg" aria-hidden="true">
+            <span class="burst-ring ring-1"></span>
+            <span class="burst-ring ring-2"></span>
+            <span class="burst-ring ring-3"></span>
+            <span class="burst-rays"></span>
+          </div>
+          <div id="champion-flying-pad" class="champion-flying-pad"></div>
+        </div>
+
+        <div class="overlay-card champion-card">
+          <span class="overlay-kicker">🏆 CUP ŞAMPİYONU</span>
+          <h2 id="champion-winner-name" class="champion-title">Şampiyon!</h2>
+          <div id="champion-awards" class="awards-row"></div>
+          <div id="champion-standings" class="sb-list"></div>
+          <div class="overlay-actions">
+            <button type="button" id="btn-play-again" class="btn-primary">🏆 Aynı Oyunlarla Tekrar</button>
+            <button type="button" id="btn-champion-menu" class="btn-secondary">🏠 Ana Menü</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AYARLAR MODALI (TEMA, BOT, SES, SARSINTI, HAZIR ONAYI, TUŞLAR) -->
+    <div id="modal-settings" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="modal-card modal-settings-card">
+        <div class="modal-head">
+          <h2 id="modal-settings-title" class="overlay-title">⚙️ Ayarlar</h2>
+          <button type="button" id="btn-close-settings" class="hud-icon-btn modal-x" aria-label="Kapat">✕</button>
+        </div>
+
+        <div class="settings-section">
+          <span class="group-label">Tema</span>
+          <div class="segmented-group full-seg" role="group" aria-label="Tema Seçimi">
+            <button type="button" id="btn-theme-peach" class="seg-btn is-selected">🍑 Yavruağzı</button>
+            <button type="button" id="btn-theme-night" class="seg-btn">🌙 Gece</button>
+            <button type="button" id="btn-theme-mint" class="seg-btn">🌿 Nane</button>
+          </div>
+        </div>
+
+        <div class="settings-dual-row">
+          <div class="settings-section">
+            <span class="group-label">Bot Zorluğu</span>
+            <div class="segmented-group full-seg" role="group" aria-label="Ayarlar Bot Zorluğu">
+              <button type="button" id="btn-set-diff-easy" class="seg-btn">Kolay</button>
+              <button type="button" id="btn-set-diff-medium" class="seg-btn is-selected">Orta</button>
+              <button type="button" id="btn-set-diff-hard" class="seg-btn">Zor</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <span class="group-label">Buton Boyutu</span>
+            <div class="segmented-group full-seg" role="group" aria-label="Dokunma Butonu Boyutu">
+              <button type="button" id="btn-pad-small" class="seg-btn">Küçük</button>
+              <button type="button" id="btn-pad-medium" class="seg-btn is-selected">Orta</button>
+              <button type="button" id="btn-pad-large" class="seg-btn">Büyük</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-toggles">
+          <label class="toggle-row">
+            <span>🔊 Ses Efektleri</span>
+            <input type="checkbox" id="toggle-sound" checked />
+          </label>
+          <label class="toggle-row">
+            <span>💥 Ekran Sarsıntısı (Shake)</span>
+            <input type="checkbox" id="toggle-shake" checked />
+          </label>
+          <label class="toggle-row">
+            <span>✋ Oyun Öncesi "Hazır Ol" Onayı</span>
+            <input type="checkbox" id="toggle-ready" checked />
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <div class="selected-rounds-head">
+            <span class="group-label">Klavye Tuşları</span>
+            <button type="button" id="btn-reset-keys" class="btn-link">Varsayılana Sıfırla</button>
+          </div>
+          <div id="key-rebind-list" class="rebind-list"></div>
+        </div>
+
+        <div class="overlay-actions">
+          <button type="button" id="btn-done-settings" class="btn-primary">Tamam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REKORLAR MODALI -->
+    <div id="modal-records" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-records-title">
+      <div class="modal-card modal-records-card">
+        <div class="modal-head">
+          <h2 id="modal-records-title" class="overlay-title">🏆 Yerel Rekorlar</h2>
+          <button type="button" id="btn-close-records" class="hud-icon-btn modal-x" aria-label="Kapat">✕</button>
+        </div>
+        <div id="records-list" class="records-list"></div>
+        <div class="overlay-actions">
+          <button type="button" id="btn-clear-records" class="btn-secondary">Rekorları Sıfırla</button>
+          <button type="button" id="btn-done-records" class="btn-primary">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DURAKLATMA (PAUSE) MODALI -->
+    <div id="modal-pause" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-pause-title">
+      <div class="modal-card pause-card">
+        <span class="overlay-kicker">OYUN DURAKLATILDI</span>
+        <h2 id="modal-pause-title" class="overlay-title">⏸ Mola</h2>
+        <div class="pause-actions">
+          <button type="button" id="btn-pause-resume" class="btn-primary">▶ Devam Et</button>
+          <button type="button" id="btn-pause-restart" class="btn-secondary">↻ Bu Turu Yeniden Başlat</button>
+          <button type="button" id="btn-pause-settings" class="btn-secondary">⚙️ Ayarlar</button>
+          <button type="button" id="btn-pause-menu" class="btn-secondary">🏠 Ana Menüye Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
