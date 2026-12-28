@@ -28,8 +28,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Ensure Android Build-Tools & Platform
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if ! compgen -G "${SDK_DIR}/build-tools/*" >/dev/null || ! compgen -G "${SDK_DIR}/platforms/android-*" >/dev/null; then
+            SDKMGR="$(ls "${SDK_DIR}"/cmdline-tools/*/bin/sdkmanager | tail -n 1)"
+            yes | "${SDKMGR}" --licenses >/dev/null || true
+            "${SDKMGR}" "build-tools;34.0.0" "platforms;android-34"
+          fi
 
       - name: Run Unit Tests
         run: npm test
