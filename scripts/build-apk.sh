@@ -6,7 +6,18 @@ ANDROID_DIR="${PROJECT_DIR}/android"
 DIST_DIR="${PROJECT_DIR}/dist"
 BUILD_DIR="${PROJECT_DIR}/.android-build"
 
-ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/opt/android-sdk}"
+if [[ -z "${ANDROID_SDK_ROOT:-}" ]]; then
+  if [[ -n "${ANDROID_HOME:-}" && -d "${ANDROID_HOME}" ]]; then
+    ANDROID_SDK_ROOT="${ANDROID_HOME}"
+  elif [[ -d "/opt/android-sdk" ]]; then
+    ANDROID_SDK_ROOT="/opt/android-sdk"
+  elif [[ -d "/usr/local/lib/android/sdk" ]]; then
+    ANDROID_SDK_ROOT="/usr/local/lib/android/sdk"
+  else
+    echo "Error: ANDROID_SDK_ROOT not found" >&2
+    exit 1
+  fi
+fi
 BUILD_TOOLS_DIR="$(ls -d "${ANDROID_SDK_ROOT}/build-tools/"* | sort -V | tail -n 1)"
 PLATFORM_DIR="$(ls -d "${ANDROID_SDK_ROOT}/platforms/android-"* | sort -V | tail -n 1)"
 
